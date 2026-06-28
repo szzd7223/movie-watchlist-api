@@ -1,19 +1,24 @@
 import express from "express";
-import { config } from "dotenv";
+import "dotenv/config";
 import { connectDB, disconnectDB } from "./config/db.js";
 
 // Route Imports
 import movieRouter from "./routes/movieRoutes.js";
+import authRouter from "./routes/authRoutes.js";
 
-config();
 connectDB();
 
 const app = express();
-const PORT = 5001;
+
+// Body parsing middlewares
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.use("/movies", movieRouter);
+app.use("/auth", authRouter);
 
-app.listen(PORT, () => {
+const PORT = 5001;
+const server = app.listen(PORT, () => {
   console.log(`Server running on PORT ${PORT}`);
 });
 
