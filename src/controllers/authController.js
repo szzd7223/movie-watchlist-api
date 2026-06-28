@@ -1,5 +1,6 @@
 import { prisma } from "../config/db.js";
 import { genSalt, hash, compare } from "bcryptjs";
+import generateToken from "../utils/generateJwtToken.js";
 
 const register = async (req, res) => {
   const { name, email, password } = req.body;
@@ -18,7 +19,7 @@ const register = async (req, res) => {
   const salt = await genSalt(10);
   const hashedPassword = await hash(password, salt);
 
-  //Create user
+  // Create user
   const user = await prisma.user.create({
     data: {
       name,
@@ -26,6 +27,9 @@ const register = async (req, res) => {
       password: hashedPassword,
     },
   });
+
+  // Generate JWT token
+  const token = generateToken(user.id, res);
 
   return res.status(201).json({
     status: "success",
@@ -35,6 +39,7 @@ const register = async (req, res) => {
         name: name,
         email: email,
       },
+      token,
     },
   });
 };
@@ -62,6 +67,9 @@ const login = async (req, res) => {
     });
   }
 
+  // Generate JWT token
+  const token = generateToken(user.id, res);
+
   return res.status(201).json({
     status: "login successful",
     data: {
@@ -69,8 +77,20 @@ const login = async (req, res) => {
         id: user.id,
         email: email,
       },
+      token,
     },
   });
 };
 
-export { register, login };
+const logout = async (req, res) => {
+  res.cookie("jwt", "", {
+    httpOnly: true,
+    expires: new Date(0),
+  });
+  res.status(200).json({
+    status: "success",
+    message: "Logged out successfully",
+  });
+};
+
+export { register, login, logout };
