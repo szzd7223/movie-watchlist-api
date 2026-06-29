@@ -5,6 +5,7 @@ import { connectDB, disconnectDB } from "./config/db.js";
 // Route Imports
 import movieRouter from "./routes/movieRoutes.js";
 import authRouter from "./routes/authRoutes.js";
+import watchlistRouter from "./routes/watchlistRoutes.js";
 
 connectDB();
 
@@ -16,6 +17,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/movies", movieRouter);
 app.use("/auth", authRouter);
+app.use("/watchlist", watchlistRouter);
 
 const PORT = 5001;
 const server = app.listen(PORT, () => {
